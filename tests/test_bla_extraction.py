@@ -162,7 +162,7 @@ class Attempt12HwImsFixupTests(unittest.TestCase):
         html = pkg_by_src["system/etc/noticeFile/HwIms.html"]
         self.assertFalse(apk.is_package)  # .apk is auto-packaged by FileList without '-'
         self.assertEqual(apk.hash, "867bc054b6d71a8cef718830cec65a41d6ba069d")
-        self.assertEqual(apk.fixup_hash, "8a05fba3bad29aec111163d4890fe513728b5cf1")
+        self.assertEqual(apk.fixup_hash, "624b6b58233089afd7d62b02c9557a1400e54bd7")
         self.assertTrue(html.is_package)
         self.assertEqual(html.hash, "adb1ae32a5c562d488dadf0c1a962940e85c9e1a")
 
@@ -205,7 +205,7 @@ class Attempt13MapconFixupTests(unittest.TestCase):
         self.assertIn("system/app/Mapcon/Mapcon.apk", pkg_by_src)
         mapcon = pkg_by_src["system/app/Mapcon/Mapcon.apk"]
         self.assertEqual(mapcon.hash, "f34bc5fd3ffbbc96b4bd9362ae5569858ff81f20")
-        self.assertEqual(mapcon.fixup_hash, "58da41008ac570a46d1288c98d91408a93de451e")
+        self.assertEqual(mapcon.fixup_hash, "f2ed7c3052ffd36c077a73b80e187992dee4bd64")
         for bin_or_lib in (
             "vendor/bin/iked",
             "vendor/bin/hinetmanager",

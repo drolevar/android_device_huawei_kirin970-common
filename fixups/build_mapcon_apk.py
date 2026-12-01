@@ -25,12 +25,12 @@ EXPECTED_INPUT_SHA256 = {
     "lib64/libc_secshared.so": "b534bb3e8ca226d169875b7027daec8606d9dd86d1a356498adb8fe7abfbd778",
 }
 
-EXPECTED_OUTPUT_SHA256 = "d0ccbb874d813fdd5bd5b4b8859c7540fe8685fe293c85f2be4d68bf5e544713"
+EXPECTED_OUTPUT_SHA256 = "5e672bd96a5f1f6c2b3cca7c3e234f85a612ca6f9dc8f48216f6a10d84805d8d"
 
 EXPECTED_PATCHED_ENTRY_SHA256 = {
     "AndroidManifest.xml": "ee51d0d4e9b7a7cec6b598cfd37e40e6d4783292fe0cc583c627a63c7f3687a8",
     "classes.dex": "b541be2bb938d513f7f4527991810e37b1473e13478ee10b8ff27c8b38c46e6d",
-    "classes2.dex": "4cf06517424f09da58567f7dc1c08325470e2fab9a8e208efbf5a4b4a82894e7",
+    "classes2.dex": "90cac7832809c57b5c5c5498d758965aa54e35e749505a74e61a3698fd8ac6c1",
     "lib/arm64-v8a/libc_secshared.so": "b534bb3e8ca226d169875b7027daec8606d9dd86d1a356498adb8fe7abfbd778",
     "lib/arm64-v8a/libvowifiqoe.so": "f570667ad5d91da5626ee64969567bec4ad93a50f7615a88be1263a057ed834c",
     "resources.arsc": "4962fe5de7b9b920dcc73366770d2f6e218d13c8a96df5a530287593ab60c469",
