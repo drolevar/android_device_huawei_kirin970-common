@@ -144,10 +144,6 @@ PRODUCT_PACKAGES += \
     hinetmanager.rc \
     ueventd.kirin970.rc
 
-PRODUCT_PACKAGES_DEBUG += \
-    blanc-boot-diag.sh \
-    init.debug.core.rc
-
 PRODUCT_PACKAGES += \
     init.connectivity.bcm43xx.rc \
     init.connectivity.gps.rc \

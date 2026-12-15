@@ -75,14 +75,10 @@ class ServiceNamesTests(unittest.TestCase):
         usb_rc = (ROOT / "init/init.hisi.usb.rc").read_text()
         self.assertNotIn("ncm.gs7/host_addr ${ro.serialno}", usb_rc)
         common_mk = (ROOT / "common.mk").read_text()
-        pkg_blocks = re.findall(r"(?m)^PRODUCT_PACKAGES\s*\+=\s*(?:[^\n]*\\\n)*[^\n]*", common_mk)
+        pkg_blocks = re.findall(r"(?m)^PRODUCT_PACKAGES(?:_DEBUG)?\s*\+=\s*(?:[^\n]*\\\n)*[^\n]*", common_mk)
         for blk in pkg_blocks:
             self.assertNotIn("init.debug.core.rc", blk)
             self.assertNotIn("blanc-boot-diag.sh", blk)
-        dbg_match = re.search(r"(?m)^PRODUCT_PACKAGES_DEBUG\s*\+=\s*(?:[^\n]*\\\n)*[^\n]*", common_mk)
-        self.assertIsNotNone(dbg_match)
-        self.assertIn("init.debug.core.rc", dbg_match.group())
-        self.assertIn("blanc-boot-diag.sh", dbg_match.group())
         sys_prop = (ROOT / "system.prop").read_text().splitlines()
         self.assertIn("ro.bpf.kver_override=5.10.199", sys_prop)
         sh_path = ROOT / "init/blanc-boot-diag.sh"
