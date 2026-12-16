@@ -30,9 +30,10 @@ namespace_imports = [
 
 blob_fixups: blob_fixups_user_type = {
     'vendor/etc/init/android.hardware.drm@1.2-service.widevine.rc': blob_fixup()
-        # Relocate stock preavs service paths and drop the obsolete, absent
-        # Android 8->9 /system/bin/move_widevine_data.sh migration helper while
-        # retaining mkdir /data/vendor/mediadrm.
+        # Preserve the stock /vendor/preavs/bin/hw/... launch path for teecd
+        # CA-name auth (via a symlink to /vendor/bin/hw/...), drop the obsolete
+        # /system/bin/move_widevine_data.sh helper, and drop LD_LIBRARY_PATH so
+        # Bionic's vendor linker namespace resolves /vendor/lib directly.
         .regex_replace(
             r'(?m)^[ \t]+start[ \t]+vendor\.move_data_sh[ \t]*\r?\n',
             '',
@@ -43,13 +44,8 @@ blob_fixups: blob_fixups_user_type = {
             '',
         )
         .regex_replace(
-            r'(?m)^(service[ \t]+vendor\.drm-widevine-hal-1-2[ \t]+)/vendor/preavs/bin/hw/'
-            r'(android\.hardware\.drm@1\.2-service\.widevine)(?=[ \t\r]*$)',
-            r'\1/vendor/bin/hw/\2',
-        )
-        .regex_replace(
-            r'(?m)^([ \t]+setenv[ \t]+LD_LIBRARY_PATH[ \t]+)/vendor/preavs/lib(?=[ \t\r]*$)',
-            r'\1/vendor/lib',
+            r'(?m)^[ \t]+setenv[ \t]+LD_LIBRARY_PATH[ \t]+/vendor/preavs/lib[ \t]*(?:\r?\n|$)',
+            '',
         ),
     'vendor/etc/init/vendor.huawei.hardware.biometrics.fingerprint@2.2-service.rc': blob_fixup()
         .regex_replace(

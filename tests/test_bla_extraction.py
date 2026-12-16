@@ -262,9 +262,11 @@ class Attempt22IdempotencyAndDualSourceTests(unittest.TestCase):
         ]
         dsts = {f.dst for f in files}
         # Attempt 26 retired 32/64-bit hicam.hal.service.so (972 -> 970), Stage A restored
-        # 17 stock .225 PPAlgo host DSP/OpenCL libraries (970 -> 987), and Stage B restored
-        # 19 Kirin 970 NPU hiaiserver/HiAI/SceneRecognition entries (987 -> 1006).
-        self.assertEqual(len(files), 1006)
+        # 17 stock .225 PPAlgo host DSP/OpenCL libraries (970 -> 987), Stage B restored
+        # 19 Kirin 970 NPU hiaiserver/HiAI/SceneRecognition entries (987 -> 1006), and
+        # Widevine L1 added vendor/lib/liboemcrypto.so (1006 -> 1007).
+        self.assertEqual(len(files), 1007)
+        self.assertIn("vendor/lib/liboemcrypto.so", dsts)
         for hiai_entry in (
             "vendor/bin/hiaiserver",
             "vendor/etc/hiai/default/ai_computing_resource.xml",

@@ -597,9 +597,10 @@ vendor/lib64/vendor.huawei.hardware.hwdisplay@1.0.so|4a1899ac77d1a9fbeaeeb519c9e
 vendor/lib64/vendor.huawei.hardware.hwdisplay@1.1.so|d89520c13537b1a202ee4ff6407433065619dc37
 
 # DRM (widevine)
-preavs/bin/hw/android.hardware.drm@1.2-service.widevine:vendor/bin/hw/android.hardware.drm@1.2-service.widevine|69c0b631a300d709076f2b0620e8024e11a53cb2
+preavs/bin/hw/android.hardware.drm@1.2-service.widevine:vendor/bin/hw/android.hardware.drm@1.2-service.widevine;SYMLINK=vendor/preavs/bin/hw/android.hardware.drm@1.2-service.widevine|69c0b631a300d709076f2b0620e8024e11a53cb2
 preavs/lib/libwvhidl.so:vendor/lib/libwvhidl.so|e002093ae2d49a93bcbed689d370fcf135cb2320
-vendor/etc/init/android.hardware.drm@1.2-service.widevine.rc|ec52d356861895656488c6fb6a30b5f142db10d4|2fdf39e4c2aea35709fe352be08fe6c998d30449
+preavs/oemcrypto/liboemcrypto.so:vendor/lib/liboemcrypto.so|101b68c5fe6003357e090cfc12dcfb715a25c309
+vendor/etc/init/android.hardware.drm@1.2-service.widevine.rc|ec52d356861895656488c6fb6a30b5f142db10d4|293013576cba30b871a5668e7b3307484ee7132e
 
 # Fingerprint
 vendor/bin/hw/vendor.huawei.hardware.biometrics.fingerprint@2.2-service|c01c604a22ad4eb11ba70239904b969beeeb272e

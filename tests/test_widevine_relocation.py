@@ -40,9 +40,8 @@ ORIGINAL = (
     "    setenv LD_LIBRARY_PATH /vendor/preavs/lib\n"
 ).encode()
 EXPECTED = (
-    f"service vendor.drm-widevine-hal-1-2 /vendor/bin/hw/{BINARY}\n"
+    f"service vendor.drm-widevine-hal-1-2 /vendor/preavs/bin/hw/{BINARY}\n"
     "    class hal\n"
-    "    setenv LD_LIBRARY_PATH /vendor/lib\n"
 ).encode()
 
 
@@ -57,7 +56,7 @@ class WidevineRelocationTests(unittest.TestCase):
         MODULE.fixup_module_file(File(RC), str(self.path))
         return self.path.read_bytes()
 
-    def test_original_paths_relocate_once_and_strip_absent_migration_script(self):
+    def test_original_paths_keep_preavs_launch_and_strip_helper_and_ld_library_path(self):
         for newline in (b"\n", b"\r\n"):
             with self.subTest(newline=newline):
                 original = (MIGRATION.encode() + ORIGINAL).replace(b"\n", newline)
@@ -65,12 +64,12 @@ class WidevineRelocationTests(unittest.TestCase):
                 actual = self.apply(original)
                 self.assertEqual(actual, expected)
                 self.assertNotIn(b"/vendor/vendor", actual)
-                self.assertNotIn(b"preavs", actual)
+                self.assertNotIn(b"LD_LIBRARY_PATH", actual)
+                self.assertNotIn(b"/vendor/preavs/lib", actual)
                 self.assertNotIn(b"move_widevine_data.sh", actual)
                 self.assertNotIn(b"vendor.move_data_sh", actual)
                 self.assertIn(b"mkdir /data/vendor/mediadrm 0770 media mediadrm", actual)
-                self.assertEqual(actual.count(b"/vendor/bin/hw/"), 1)
-                self.assertEqual(actual.count(b"/vendor/lib"), 1)
+                self.assertEqual(actual.count(b"/vendor/preavs/bin/hw/"), 1)
 
     def test_repeated_fixup_and_already_relocated_input_are_unchanged(self):
         original = (MIGRATION + ORIGINAL.decode()).encode()
@@ -83,8 +82,6 @@ class WidevineRelocationTests(unittest.TestCase):
             "# preavs must remain literal\n"
             f"# service vendor.drm-widevine-hal-1-2 /vendor/preavs/bin/hw/{BINARY}\n"
             "# service vendor.move_data_sh /system/bin/move_widevine_data.sh\n"
-            f"service unrelated /vendor/preavs/bin/hw/{BINARY}\n"
-            f"service vendor.drm-widevine-hal-1-2 /vendor/preavs/bin/hw/{BINARY}.other\n"
             "    setenv OTHER_PATH /vendor/preavs/lib\n"
             "    setenv LD_LIBRARY_PATH /vendor/preavs/lib64\n"
             "    setenv LD_LIBRARY_PATH /vendor/preavs/library\n"
@@ -118,7 +115,13 @@ class WidevineRelocationTests(unittest.TestCase):
     def test_selected_pinned_extraction_rejects_old_malformed_and_stale_backups(self):
         old_output = (MIGRATION.encode() + ORIGINAL).replace(b"preavs", b"vendor")
         stale_relocated = (MIGRATION.encode() + EXPECTED)
-        for stale in (old_output, stale_relocated):
+        old_vendor_bin = (
+            EXPECTED_MIGRATION
+            + f"service vendor.drm-widevine-hal-1-2 /vendor/bin/hw/{BINARY}\n"
+            + "    class hal\n"
+            + "    setenv LD_LIBRARY_PATH /vendor/lib\n"
+        ).encode()
+        for stale in (old_output, stale_relocated, old_vendor_bin):
             with self.subTest(stale=stale[:40]):
                 result, actual = self.process_pinned(stale, restored=True)
                 self.assertEqual(result, PinnedFileProcessResult.MISMATCH)
@@ -130,8 +133,14 @@ class WidevineRelocationTests(unittest.TestCase):
         selected = {file.src: file for file in files}
         self.assertEqual(selected[f"preavs/bin/hw/{BINARY}"].dst,
                          f"vendor/bin/hw/{BINARY}")
+        self.assertEqual(
+            selected[f"preavs/bin/hw/{BINARY}"].symlinks,
+            [f"vendor/preavs/bin/hw/{BINARY}"],
+        )
         self.assertEqual(selected["preavs/lib/libwvhidl.so"].dst,
                          "vendor/lib/libwvhidl.so")
+        self.assertEqual(selected["preavs/oemcrypto/liboemcrypto.so"].dst,
+                         "vendor/lib/liboemcrypto.so")
         self.assertIsNotNone(selected[RC].hash)
         self.assertIsNotNone(selected[RC].fixup_hash)
 
