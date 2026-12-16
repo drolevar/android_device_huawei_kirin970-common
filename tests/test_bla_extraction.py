@@ -264,9 +264,14 @@ class Attempt22IdempotencyAndDualSourceTests(unittest.TestCase):
         # Attempt 26 retired 32/64-bit hicam.hal.service.so (972 -> 970), Stage A restored
         # 17 stock .225 PPAlgo host DSP/OpenCL libraries (970 -> 987), Stage B restored
         # 19 Kirin 970 NPU hiaiserver/HiAI/SceneRecognition entries (987 -> 1006), and
-        # Widevine L1 added vendor/lib/liboemcrypto.so (1006 -> 1007).
-        self.assertEqual(len(files), 1007)
+        # Widevine L1 added vendor/lib/liboemcrypto.so (1006 -> 1007), then
+        # protected playback added stock OMX + allocator@2.0 + init .rc + libdrm_gralloc (1007 -> 1013).
+        self.assertEqual(len(files), 1013)
         self.assertIn("vendor/lib/liboemcrypto.so", dsts)
+        self.assertIn("vendor/bin/hw/android.hardware.media.omx@1.0-service", dsts)
+        self.assertIn("vendor/bin/hw/android.hardware.graphics.allocator@2.0-service", dsts)
+        self.assertIn("vendor/lib/libdrm_gralloc.so", dsts)
+        self.assertIn("vendor/lib64/libdrm_gralloc.so", dsts)
         for hiai_entry in (
             "vendor/bin/hiaiserver",
             "vendor/etc/hiai/default/ai_computing_resource.xml",

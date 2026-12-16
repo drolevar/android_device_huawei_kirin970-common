@@ -47,6 +47,12 @@ blob_fixups: blob_fixups_user_type = {
             r'(?m)^[ \t]+setenv[ \t]+LD_LIBRARY_PATH[ \t]+/vendor/preavs/lib[ \t]*(?:\r?\n|$)',
             '',
         ),
+    'vendor/etc/init/android.hardware.media.omx@1.0-service.rc': blob_fixup()
+        # Replace legacy cgroup v1 writepid paths with task_profiles for init_verifier.
+        .regex_replace(
+            r'(?m)^([ \t]+)writepid[ \t]+/dev/cpuset/foreground/tasks[ \t]+/dev/stune/foreground/tasks[ \t]+/dev/blkio/foreground/tasks[ \t]*$',
+            r'\1task_profiles ProcessCapacityHigh',
+        ),
     'vendor/etc/init/vendor.huawei.hardware.biometrics.fingerprint@2.2-service.rc': blob_fixup()
         .regex_replace(
             r'(?<!    interface vendor\.huawei\.hardware\.biometrics\.fingerprint@2\.1::IExtBiometricsFingerprint default\n)    interface vendor\.huawei\.hardware\.biometrics\.fingerprint@2\.2::IExtBiometricsFingerprint default',

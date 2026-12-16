@@ -798,10 +798,13 @@ vendor/lib64/vendor.huawei.hardware.gnss@1.0.so|1fd0156c141a27cc5d90e99c7ac79ba4
 vendor/lib64/vendor.huawei.hardware.gnss@2.0.so|d13b122bcc43ba9a95383d9765c9f5bcef37723c
 
 # Graphics
+vendor/bin/hw/android.hardware.graphics.allocator@2.0-service|d919bbde938049a48a75ca4f1c6b1655cb53ea59
+vendor/etc/init/android.hardware.graphics.allocator@2.0-service.rc|a78126d1b51fa5f2e5e6ff3018430b1ca1c8b228
 vendor/lib/egl/libGLES_mali.so;SYMLINK=vendor/lib/hw/vulkan.kirin970.so|c64acb6e4ac90155ca950bf080da703e651d5592|4a3602ed4629261a358986c6067bcd05c88c4ae9
 vendor/lib/hw/gralloc.kirin970.so|1bc82f9bafb528b6a2848b8569e8d622e48ebc60
 vendor/lib/hw/hwcomposer.kirin970.so|37a69d6047dbbba25e8ade73bc41f53ec0eccbe3|18fea2b20dcc57d04909b482dfe2135e2aadda6b
 vendor/lib/libOpenCL.so|9536ab947b64d5b1b4070cd55386cc27e52e5e53
+vendor/lib/libdrm_gralloc.so|2431a1b9128aff50891b671f44396b836e950d9d
 vendor/lib/libhiion.so|d3d31e8994ff7b15a1f2f56b83137d67a0302360
 vendor/lib64/egl/libGLES_mali.so;SYMLINK=vendor/lib64/hw/vulkan.kirin970.so|dd4c8a04f109c78438c4eed6836892b90feecd18|b560b369444596970649b684125c2bb9edac9f43
 vendor/lib64/hw/gralloc.kirin970.so|1cdd450682daa996175eab11dca7d8638feca2de
@@ -809,6 +812,7 @@ vendor/lib64/hw/hwcomposer.kirin970.so|010962a73b7a698810629def7067bdd4ca12daf0|
 vendor/lib64/libOpenCL.so|24663853efb6f1a92808718ceca04735a3e93f3d
 vendor/lib64/libOpenCLFoundation.so|d5319b5458625ce9c9e9750bc62cc9ec56627863|4fc51b36ca21e01c5e0d3ab8c469457ac6153f4a
 vendor/lib64/libSR_opencl.so|b305b37992e6088c7b65bb988ac0903cbe75655a|4de4295d4178928d46ec818755fc6f60c04faa42
+vendor/lib64/libdrm_gralloc.so|6d66f5435b24d539b00a60a3e4bdb0b2e048052d
 vendor/lib64/libhiion.so|d493ce48b4b6373d2cf712f764b2e0d9ef059c40
 
 # HiAI
@@ -938,6 +942,8 @@ vendor/lib64/libnvme.so|a3e66c7b7bd793930e886055c9c54f6a5083e27e
 vendor/lib64/liboeminfo.so|a7e15505d62485a23984f588439598d5aad97e3b
 
 # OMX
+vendor/bin/hw/android.hardware.media.omx@1.0-service;DISABLE_CHECKELF;REQUIRED=mediacodec.policy|a8ca6714804ea1ead070c874038787c564c13946
+vendor/etc/init/android.hardware.media.omx@1.0-service.rc|036f05f4aae3b00ce8a814650c62bab0998e1fb3|a739b4e42563e2a908c565fc79c8d04858d510b3
 vendor/lib/libOMX.hisi.media.common.so|6cf4b3210c22e5b1ffbed703c5df2353d6c662ce|422e78ae8a13a1b52126a69421339fc4e92a6ac1
 vendor/lib/libOMX.hisi.vdec.core.so|ebf3ff05f759f62d07719e808900b5538cd04338
 vendor/lib/libOMX.hisi.venc.core.so|eff990c8653f109c16d7dca30bf5db4e0930bcf6

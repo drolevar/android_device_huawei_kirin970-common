@@ -143,6 +143,38 @@ class WidevineRelocationTests(unittest.TestCase):
                          "vendor/lib/liboemcrypto.so")
         self.assertIsNotNone(selected[RC].hash)
         self.assertIsNotNone(selected[RC].fixup_hash)
+        self.assertEqual(
+            selected["vendor/bin/hw/android.hardware.media.omx@1.0-service"].required,
+            ["mediacodec.policy"],
+        )
+        self.assertEqual(
+            selected["vendor/bin/hw/android.hardware.graphics.allocator@2.0-service"].dst,
+            "vendor/bin/hw/android.hardware.graphics.allocator@2.0-service",
+        )
+        self.assertEqual(
+            selected["vendor/lib/libdrm_gralloc.so"].dst,
+            "vendor/lib/libdrm_gralloc.so",
+        )
+        self.assertEqual(
+            selected["vendor/lib64/libdrm_gralloc.so"].dst,
+            "vendor/lib64/libdrm_gralloc.so",
+        )
+        omx_rc = "vendor/etc/init/android.hardware.media.omx@1.0-service.rc"
+        self.assertIsNotNone(selected[omx_rc].hash)
+        self.assertIsNotNone(selected[omx_rc].fixup_hash)
+
+    def test_omx_rc_replaces_writepid_with_task_profiles(self):
+        omx_rc = "vendor/etc/init/android.hardware.media.omx@1.0-service.rc"
+        raw = (
+            "service vendor.media.omx /vendor/bin/hw/android.hardware.media.omx@1.0-service\n"
+            "    class main\n"
+            "    writepid /dev/cpuset/foreground/tasks /dev/stune/foreground/tasks /dev/blkio/foreground/tasks\n"
+        ).encode()
+        self.path.write_bytes(raw)
+        MODULE.fixup_module_file(File(omx_rc), str(self.path))
+        actual = self.path.read_text()
+        self.assertNotIn("writepid", actual)
+        self.assertIn("    task_profiles ProcessCapacityHigh\n", actual)
 
 
 if __name__ == "__main__":
