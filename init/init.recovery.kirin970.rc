@@ -1,2 +1,45 @@
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+
 on init
     setprop sys.usb.configfs 1
+    setprop sys.usb.controller ff100000.dwc3
+
+on early-fs
+    symlink /dev/block/platform/ff3c0000.ufs /dev/block/bootdevice
+
+on property:sys.usb.config=adb && property:sys.usb.configfs=1
+    write /config/usb_gadget/g1/os_desc/use 1
+    write /config/usb_gadget/g1/idVendor 0x${ro.recovery.usb.vid}
+    write /sys/devices/virtual/android_usb/android0/port_mode 2
+
+on property:sys.usb.config=sideload && property:sys.usb.configfs=1
+    write /config/usb_gadget/g1/os_desc/use 1
+    write /config/usb_gadget/g1/idVendor 0x${ro.recovery.usb.vid}
+    write /sys/devices/virtual/android_usb/android0/port_mode 2
+
+on property:sys.usb.config=fastboot && property:sys.usb.configfs=1
+    write /config/usb_gadget/g1/os_desc/use 1
+    write /config/usb_gadget/g1/idVendor 0x${ro.recovery.usb.vid}
+    write /sys/devices/virtual/android_usb/android0/port_mode 2
+
+# Mask stock recovery_vendor (sdd41) services that crash as critical or reference
+# missing SELinux domains in LineageOS recovery. Parsed in /system/etc/init before
+# /vendor/etc/init; duplicate vendor service definitions without `override` are ignored.
+service oeminfo_nvm /system/bin/true
+    disabled
+    oneshot
+    user root
+    seclabel u:r:recovery:s0
+
+service teecd /system/bin/true
+    disabled
+    oneshot
+    user root
+    seclabel u:r:recovery:s0
+
+service usb_port /system/bin/true
+    disabled
+    oneshot
+    user root
+    seclabel u:r:recovery:s0
