@@ -8,6 +8,14 @@ on init
 on early-fs
     symlink /dev/block/platform/ff3c0000.ufs /dev/block/bootdevice
 
+on post-fs
+    wait /dev/block/by-name/cache
+    mount ext4 /dev/block/by-name/cache /metadata noatime nosuid nodev
+    mkdir /metadata/cache 0770 system cache
+    mkdir /metadata/cache/recovery 0770 system cache
+    restorecon_recursive /metadata/cache
+    mount none /metadata/cache /cache bind
+
 on property:sys.usb.config=adb && property:sys.usb.configfs=1
     write /config/usb_gadget/g1/os_desc/use 1
     write /config/usb_gadget/g1/idVendor 0x${ro.recovery.usb.vid}

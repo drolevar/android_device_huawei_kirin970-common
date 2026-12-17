@@ -9,6 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 RC_PATH = ROOT / "init/init.recovery.kirin970.rc"
+CACHE_CORE_RC_PATH = ROOT / "init/init.cache.core.rc"
+FSTAB_PATH = ROOT / "init/fstab.kirin970"
 BP_PATH = ROOT / "init/Android.bp"
 COMMON_MK_PATH = ROOT / "common.mk"
 BOARD_MK_PATH = ROOT / "BoardConfigCommon.mk"
@@ -70,6 +72,19 @@ class RecoveryInitTest(unittest.TestCase):
             actions["on early-fs"],
         )
 
+        self.assertIn("on post-fs", actions)
+        self.assertEqual(
+            actions["on post-fs"],
+            [
+                "wait /dev/block/by-name/cache",
+                "mount ext4 /dev/block/by-name/cache /metadata noatime nosuid nodev",
+                "mkdir /metadata/cache 0770 system cache",
+                "mkdir /metadata/cache/recovery 0770 system cache",
+                "restorecon_recursive /metadata/cache",
+                "mount none /metadata/cache /cache bind",
+            ],
+        )
+
         for mode in ("adb", "sideload", "fastboot"):
             trigger = f"on property:sys.usb.config={mode} && property:sys.usb.configfs=1"
             self.assertIn(trigger, actions)
@@ -97,6 +112,18 @@ class RecoveryInitTest(unittest.TestCase):
             bp_text,
             r'prebuilt_etc\s*\{\s*name:\s*"init\.recovery\.kirin970\.rc"[^}]*sub_dir:\s*"init"[^}]*recovery:\s*true',
         )
+        self.assertRegex(
+            bp_text,
+            r'prebuilt_etc\s*\{\s*name:\s*"init\.cache\.core\.rc"[^}]*sub_dir:\s*"init"[^}]*system_ext_specific:\s*true',
+        )
+
+        cache_core_actions = _parse_actions(CACHE_CORE_RC_PATH.read_text(encoding="utf-8"))
+        self.assertIn("on post-fs-data", cache_core_actions)
+        self.assertIn("mount none /metadata/cache /data/cache bind", cache_core_actions["on post-fs-data"])
+        self.assertIn("mkdir /metadata/cache/recovery 0770 system cache", cache_core_actions["on post-fs-data"])
+
+        fstab_lines = [line.split() for line in FSTAB_PATH.read_text(encoding="utf-8").splitlines() if line.strip() and not line.lstrip().startswith("#")]
+        self.assertIn(["/metadata/cache", "/cache", "none", "bind", "recoveryonly"], fstab_lines)
 
         common_mk = COMMON_MK_PATH.read_text(encoding="utf-8")
         for expected in (
@@ -107,6 +134,7 @@ class RecoveryInitTest(unittest.TestCase):
             self.assertIn(expected, common_mk)
         self.assertRegex(common_mk, r"(?m)^\s*fastbootd\s*(?:\\|$)")
         self.assertRegex(common_mk, r"(?m)^\s*init\.recovery\.kirin970\.rc\s*(?:\\|$)")
+        self.assertRegex(common_mk, r"(?m)^\s*init\.cache\.core\.rc\s*(?:\\|$)")
         self.assertRegex(
             common_mk,
             r"(?m)^\s*android\.hardware\.health-service\.huawei-recovery\s*(?:\\|$)",

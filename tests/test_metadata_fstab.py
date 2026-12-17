@@ -61,16 +61,43 @@ class MetadataFstabTests(unittest.TestCase):
         for flag in ("wait", "check", "formattable", "first_stage_mount"):
             self.assertIn(flag, entry["fs_mgr_flags"])
 
+        kirin_entries = parse_fstab(ROOT / "init/fstab.kirin970")
+        kirin_cache = [e for e in kirin_entries if e["mnt_point"] == "/cache"]
+        self.assertEqual(
+            kirin_cache,
+            [
+                {
+                    "src": "/metadata/cache",
+                    "mnt_point": "/cache",
+                    "type": "none",
+                    "mnt_flags": "bind",
+                    "fs_mgr_flags": ["recoveryonly"],
+                }
+            ],
+        )
+        modem_entries = parse_fstab(ROOT / "init/fstab.modem")
+        self.assertEqual([e for e in modem_entries if e["mnt_point"] == "/cache"], [])
+
         for fstab_name in ("init/fstab.kirin970", "init/fstab.modem"):
             all_entries = parse_fstab(ROOT / fstab_name)
-            self.assertEqual([e for e in all_entries if e["mnt_point"] == "/cache"], [], fstab_name)
             self.assertEqual([e for e in all_entries if e["src"] == "/dev/block/by-name/patch"], [], fstab_name)
 
     def test_no_rc_files_reference_by_name_cache_or_patch(self):
         for rc in (ROOT / "init").rglob("*.rc"):
             text = rc.read_text()
-            self.assertNotIn("by-name/cache", text, str(rc))
             self.assertNotIn("by-name/patch", text, str(rc))
+            if rc.name == "init.recovery.kirin970.rc":
+                for line in text.splitlines():
+                    if "by-name/cache" in line and not line.strip().startswith("#"):
+                        self.assertIn(
+                            line.strip(),
+                            {
+                                "wait /dev/block/by-name/cache",
+                                "mount ext4 /dev/block/by-name/cache /metadata noatime nosuid nodev",
+                            },
+                        )
+            else:
+                self.assertNotIn("by-name/cache", text, str(rc))
 
     def test_board_config_uses_metadata_and_omits_cacheimage(self):
         text = (ROOT / "BoardConfigCommon.mk").read_text()

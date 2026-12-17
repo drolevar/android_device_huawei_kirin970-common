@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+
+# Bind-mount unencrypted /metadata/cache onto /data/cache (the /cache symlink
+# target) so RecoverySystem / uncrypt /cache/recovery/block.map files live on
+# unencrypted ext4 (/dev/block/sdd65) and are readable by LineageOS Recovery.
+on post-fs-data
+    mkdir /metadata/cache 0770 system cache
+    mkdir /metadata/cache/recovery 0770 system cache
+    mkdir /metadata/cache/backup_stage 0700 system system
+    mkdir /metadata/cache/backup 0700 system system
+    restorecon_recursive /metadata/cache
+    mount none /metadata/cache /data/cache bind
+    chown system cache /data/cache
+    chmod 0770 /data/cache
+    chown system cache /data/cache/recovery
+    chmod 0770 /data/cache/recovery
+    restorecon_recursive /data/cache
