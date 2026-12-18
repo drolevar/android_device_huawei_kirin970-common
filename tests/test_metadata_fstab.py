@@ -67,7 +67,7 @@ class MetadataFstabTests(unittest.TestCase):
             kirin_cache,
             [
                 {
-                    "src": "/metadata/cache",
+                    "src": "/mnt/cache_backing/cache",
                     "mnt_point": "/cache",
                     "type": "none",
                     "mnt_flags": "bind",
@@ -93,7 +93,7 @@ class MetadataFstabTests(unittest.TestCase):
                             line.strip(),
                             {
                                 "wait /dev/block/by-name/cache",
-                                "mount ext4 /dev/block/by-name/cache /metadata noatime nosuid nodev",
+                                "mount ext4 /dev/block/by-name/cache /mnt/cache_backing noatime nosuid nodev",
                             },
                         )
             else:

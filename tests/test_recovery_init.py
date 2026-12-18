@@ -77,11 +77,12 @@ class RecoveryInitTest(unittest.TestCase):
             actions["on post-fs"],
             [
                 "wait /dev/block/by-name/cache",
-                "mount ext4 /dev/block/by-name/cache /metadata noatime nosuid nodev",
-                "mkdir /metadata/cache 0770 system cache",
-                "mkdir /metadata/cache/recovery 0770 system cache",
-                "restorecon_recursive /metadata/cache",
-                "mount none /metadata/cache /cache bind",
+                "mkdir /mnt/cache_backing 0755 root root",
+                "mount ext4 /dev/block/by-name/cache /mnt/cache_backing noatime nosuid nodev",
+                "mkdir /mnt/cache_backing/cache 0770 system cache",
+                "mkdir /mnt/cache_backing/cache/recovery 0770 system cache",
+                "mount none /mnt/cache_backing/cache /cache bind",
+                "restorecon_recursive /cache",
             ],
         )
 
@@ -123,7 +124,7 @@ class RecoveryInitTest(unittest.TestCase):
         self.assertIn("mkdir /metadata/cache/recovery 0770 system cache", cache_core_actions["on post-fs-data"])
 
         fstab_lines = [line.split() for line in FSTAB_PATH.read_text(encoding="utf-8").splitlines() if line.strip() and not line.lstrip().startswith("#")]
-        self.assertIn(["/metadata/cache", "/cache", "none", "bind", "recoveryonly"], fstab_lines)
+        self.assertIn(["/mnt/cache_backing/cache", "/cache", "none", "bind", "recoveryonly"], fstab_lines)
 
         common_mk = COMMON_MK_PATH.read_text(encoding="utf-8")
         for expected in (
